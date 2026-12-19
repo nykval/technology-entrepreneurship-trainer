@@ -1,0 +1,55 @@
+Пример экзамена по технологическому предпринимательству
+
+1. Which activities are core parts of the entrepreneurial process?
+(Select all that apply.)
+
+A. Identify an unmet need and hypothesize a novel way to recombine resources to address it.
+B. Design a business model (revenue, channels, key partners) to exploit the opportunity.
+C. Run pilots and win first paying customers to begin exploitation.
+D. Improve picking speed in an existing warehouse without changing the offering.
+E. Estimate market size (TAM) and develop complete financial model.
+
+2. What distinguishes entrepreneurial opportunities from general profit opportunities?
+(Select all that apply.)
+
+A. They require the discovery of new means–ends relationships.
+B. They focus on optimizing within existing means–ends frameworks.
+C. They are defined by price reductions through scale economies.
+D. They arise from incremental efficiency gains in current processes.
+E. They are investable by anyone.
+
+3. How does a startup differ from a company?
+(Select all that apply.)
+
+A. A startup is designed for rapid scaling, while a company focuses on stability and growth.
+B. A startup is a temporary organization searching for a repeatable, scalable model, while companies are permanent structures executing known models.
+C. Startups emphasize finding product-market fit, while companies optimize existing processes.
+D. Startups operate under extreme uncertainty, while companies work in established markets.
+E. Startups have small number of employees while companies have many
+
+4. How can a startup ensure that its value proposition resonates with customers?
+(Select all that apply.)
+
+A. By testing it with potential users through MVPs or prototypes.
+B. By identifying customer pain points and how the product addresses them.
+C. By crafting a compelling brand story and polished marketing materials.
+D. By trusting the founding team’s intuition and personal use as proof of fit.
+E. By aligning it with measurable customer outcomes.
+
+5. When assessing an early-stage startup, VCs typically look for the following critical factors.
+(Select all that apply.)
+
+A. The size and growth potential of the target market.
+B. The founding team’s experience and adaptability
+C. The startup’s current revenue streams and profitability.
+D. The scalability and uniqueness of the business model.
+E. The number of grants and startup competitions won.
+
+6. According to Knowledge Spillover Theory of Entrepreneurship, what triggers entrepreneurial activity?
+(Select all that apply.)
+
+A. The availability of funding in regions with dense innovation ecosystems.
+B. The knowledge-rich context that fosters the creation of entrepreneurial ideas.
+C. Personal knowledge each entrepreneur possess.
+D. The availability of knowledge brokers that push entrepreneurs to innovate.
+E. The availability of entrepreneurial infrastructure such as incubators and accelerators
