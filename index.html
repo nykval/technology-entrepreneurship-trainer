@@ -98,6 +98,14 @@ article{min-width:0;padding:28px clamp(26px,3.2vw,44px) 25px}
 .tools button{background:#f1f4f9;color:#354660}
 #translate .sf{color:var(--blue);width:23px;height:23px}
 #hint .sf{color:#d58708}
+#modelToggle .sf{color:var(--green)}
+#modelToggle[aria-expanded=true]{color:#106449;background:#def4eb}
+#modelPanel{margin-top:18px;padding:17px 19px;border-radius:14px;background:#f2f9f6;color:#233c36}
+#modelPanel h2{color:#106449;font-size:16px}
+#modelPanel .row{flex-wrap:wrap;gap:6px}
+#modelLogic{font-size:15px;line-height:1.5;margin:9px 0 15px;padding-bottom:13px;border-bottom:1px solid #d5e8df}
+#modelText{font-size:17px;line-height:1.6}
+#modelText p+p{margin-top:12px}
 .tools [aria-expanded=true]{background:var(--tint);color:var(--blue)}
 #hint[aria-expanded=true]{background:#fff2d6;color:#805009}
 #translation,#points{margin-top:20px;line-height:1.6;color:#34435a}
@@ -278,6 +286,13 @@ body:has(dialog[open]){overflow:hidden}
  #all .sf{display:none}
  #all{font-size:12px;padding:0 6px 0 8px}
 }
+@media(max-width:540px){
+ .tools:has(#modelToggle:not([hidden])){display:grid;grid-template-columns:0.8fr 1.15fr 1.1fr;gap:5px}
+ .tools:has(#modelToggle:not([hidden])) button{padding:5px 3px;min-width:0;height:100%;font-size:13px;text-wrap:balance}
+ .tools:has(#modelToggle:not([hidden])) .sf{display:none}
+ #modelPanel{padding:14px}
+ #modelPanel small{font-size:13px}
+}
 .sf-arrow-right{--symbol:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEwAAABMCAYAAADHl1ErAAAAAXNSR0IArs4c6QAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAATKADAAQAAAABAAAATAAAAAA1ceXaAAADxklEQVR4Ae2byWsUQRSHR+MuJoKocc/B4L5cJHgUL4LgJaAIioqggoLevHjUgxfJzT/A5eZR8OBBUBAPxqho4nrUqFERl7jg8v1CGpqyuqZDpnume96Dj56uKrrTH1VdVW8mlYqFGTADZsAMmAEzYAbMgBkwA2bADJgBM5CpgZZMr167i7dyqeXQBp/gL9QlJtTlrmO7aRfNu6EDfsA9uAyDYOEYmMv5VfgN6lXiA5yDBWDhGNjO+R+IZEXHYcp6wKQhIR5HOYkkuUeTFjc1+nkLx58Bad+oy7WnNfos+R4hy2Ad+CaoyZRvhKnwAL5AptHowtS7+mEerAaftEmU5yat0YXhojIEj2E+rIIkaRuomwaZ9rQiCMNB5R2op7VDkjQNz8ylFUUYLipvYQAkbSX4elrm0ookDEeVNyBpC2EF5C6taMJwNCLtCcfF0Am5SiuiMByN7COfclwEuUorqjBJew3PYDbonTYR3Kj5O63IwiTnFWj2nAlrwPc8NZXmuwH3LVRoyfEQtNpfCxLkRs2klUGY5HyEPtCwlDQtYN2oibSyCJOcz6DkonJnkqZh6sa4pZVJmOQMQy98B+0I2sCNcUkrmzDJ0YZdw1M9TovbOeBGXNp9KlNnObTTTxOzaKSMgKZw30IxzTWybKPkovL96llCn2+BUtxHQDsDN6ZTcHi08CzHQbeB7zyNMKWBj0EXSJhvvUNxXUNpbElypam3hSIu7QwNh0KN09adpKHeDW6KuEznytyeSCukWjutpsskJ+lZtNWq+rpJM7yU7WyG8L3n/nvuNMI0TTdD3OYh1fuCkWZZoa/m14NmnKKEHlwTwFf4Bdo2heI5lafgRaiR6tLMkvrmeQpEs2TVca4L5xyRoGhJER1b+Tv2gZZFSSFZp+F6UoN4+VgeXjctyrJCvWsJHIdDkCQsknWRNtpSNW108uTnIbQc0uyv3pfmtUSz8obetxdAi1YNVR8mCzGKzXAFNLx8olRmspCg2ArXIEmUyZIlQmvJHXATTBYSQqFl0W64CyYrZIo65bQOQj+YLCSEQj3rALwEkxUyRZ1k7QdtY0wWEkLRQuVe0NLAZIVMUSdZe0B5K5OFhFBo6aDZcABMVsgUdZK1C2w2rCIqqu7mwyOwnhUZCRyXUtdnsgKGnKqdJssxUuVUX8ImDUXLOnjkbaIs+ne/uLi6ydLappFD30TPgHZQfl4Z1DvQA5cg97TyWHL6/H11Cf2YZBt0gHL1vXAD9PMACzNgBsyAGTADZsAMmAEzYAbMgBkwA2agbAb+AScbr4CcgUkbAAAAAElFTkSuQmCC)}
 .sf-book-fill{--symbol:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAAAXNSR0IArs4c6QAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAWqADAAQAAAABAAAAWgAAAABqtKmNAAAExUlEQVR4Ae2cS6xdYxiGS13bUopKSzVUQ9wacW9EIkYuITHEwMTEgBkiESJpQsTEVIgBIYxcg6RqIoJGoxKUqlOC0EPdb6U8T3JW8ufkOHv37LW/irxf8mSvtdfe//ftZ33r33sP1j9vXiIGYiAGYiAGYiAGYiAGYiAGYiAGYiAGYiAGYiAGYqDAwH7kkP9S7EMxB4CPY4++kxxGxSfCMlgKS+AgOBD+hj/gV/gWJuEz+AS+g3GFJ3gFHA/WdCQcCkreH3bB7/AT7ICvYQK2w1/QS/QheiGVnAlrYDWsguVwFBwBSp4Pxm5Q9DdTKHobbIFNsBk83kesZBDrOh2sSdFHQydayV3YAIpWcid6K9sfwEawGUaKUUQvIvPFcAGcC4r2Q8wlvuJNin4TXoHXwQ8/lziON10CF4GiT4FWKrtDhfk/AkW/BetB8WXhyVkL68Ai/gSnhT74jXE2wC2wEvYklHk5PAzboY96ujHs8ifgenA6HHssIMN18BI4r3WF9P24k7EVdh4ME865N4Od13ct7XgTjH8fnAZji0MY+VbwcmqTj2t7N3leAKeA2WIxB+8Ap59x1dKOa4M9BU6ZvcdCRrwd/BJrk1ZsOzc6z84UThdOM/5qqailzfEiOf1u6jVuYLRJaBNVbj9Kbjt3elzJE19AZS1trufIfez0oua6fzZv/BDaBNXbXq5XTPsA+7Lvr5PqWtp8/s6+F3r5M/bIXv4w3Qe7mzra8I9Qn794ujx7+uifrzVtYTNt2xWD4rJBLyg67h+fNuyi+e0Te2n7cPKePyj3MKL9d5eY3cBAR8OIHuY1s5fx/z868MqKxKImiOiILjJQlCYdHdFFBorSpKMjushAUZp0dEQXGShKk46O6CIDRWnS0RFdZKAoTTo6oosMFKVJR0d0kYGiNOnoiC4yUJQmHR3RRQaK0qSjI7rIQFGadHREFxkoSpOOjugiA0Vp0tERXWSgKE06OqKLDBSlSUdHdJGBojTp6IguMlCUJh0d0UUGitKkoyO6yEBRml7uYZ6hVm/zdSUEb4j3Ft7vwfu5vXfaFQkOBtdfcumdY6b2eRhLWIsLm3wO1vIjuLqMz1uLKzd0tSxne/odujw1evQp2sI/hndhK7gKTCf6B7Y70eZsRa9gfzWcCt5T7T3efcSnDLIJtsAEdKKtpRPtAlataE/6CXAynAGuUdJL9CHaG9/fhtemHjvRPw9ZoUsHuRSDq7qcBS6EciF4MuYSLtyyAd6ATvQvQw7U1XISr3c9JtfjsJ6lMPbozr4dOx275X7wxvzFMGp4Ka+Fu8AVw9p897DfxiJ22uN26uNwLSyDUcMfCl5lN8Kz4Mlq87Xbt3Fs5HiHEdpB3Vb+M3ANOL/1HQsY8Gp4GpxyzHkTtOFJce712Da4E7zk+w673DVL1oHTofla/N65CmaNgTeL825X7loFzle7wUvTznkAXgaP9x27GPB98IrZCZvhSdgBXViL05bfC4/BQ/AljCP8rtkIk+C8vgQ80X7hPw8PwqxTpWdrUNhdl4KyPTF+sPVgkopwrraGmfL5ob2i7OyK0Jcrl50DTpX+inkV3oNEDMRADMRADMRADMRADMRADMRADMRADMRADMRADMTAvxv4B3U1SarDvu9dAAAAAElFTkSuQmCC)}
 .sf-checkmark-circle-fill{--symbol:url(data:image/png;base64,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)}
@@ -337,6 +352,7 @@ body:has(dialog[open]){overflow:hidden}
   <div class="tools">
    <button id="translate" aria-controls="translation"><i class="sf sf-translate" aria-hidden="true"></i>Перевод</button>
    <button id="hint" aria-controls="points"><i class="sf sf-lightbulb-fill" aria-hidden="true"></i>Что важно сказать</button>
+   <button id="modelToggle" aria-controls="modelPanel" aria-expanded="false" hidden><i class="sf sf-checkmark-circle-fill" aria-hidden="true"></i>Эталонный ответ</button>
   </div>
   <p id="translation" hidden></p>
   <section id="points" hidden>
@@ -347,6 +363,15 @@ body:has(dialog[open]){overflow:hidden}
     <summary>Пример и источник по теме</summary>
     <div><p id="fact"></p><small id="source"></small></div>
    </details>
+  </section>
+  <section id="modelPanel" aria-labelledby="modelTitle" hidden>
+   <div class="row"><h2 id="modelTitle">Эталонный ответ</h2><small id="modelCount"></small></div>
+   <p id="modelLogic"></p>
+   <div id="modelText" lang="en"></div>
+   <div class="lessonActions">
+    <button id="modelCopy"><i class="sf sf-doc-on-doc" aria-hidden="true"></i>Скопировать эталон</button>
+    <button id="modelClose">Свернуть ↑</button>
+   </div>
   </section>
   <section class="write">
    <div class="row"><label for="answer">Твой ответ</label><span id="save"></span>
@@ -397,6 +422,14 @@ body:has(dialog[open]){overflow:hidden}
 const data=[
   {
     "title": "Откуда берутся идеи для стартапов",
+    "model": {
+      "logic": "Начни с проблемы, которую знаешь сам. Проверь, кому ещё нужно решение и за что люди готовы платить.",
+      "paragraphs": [
+        "I would tell my friend to start with a problem he knows from his own life. If he sits down to make a list of ideas, he can easily imagine a problem that people do not really have. People may also have a good solution already. He could waste time and money building something nobody needs.",
+        "Paul Graham says that good startup ideas often have three things in common. The founders have the problem themselves, they can build a solution, and few other people see its value yet.",
+        "I would ask my friend what often goes wrong at work or at home. Then I would ask other people how they solve the same problem today. If their current solution is expensive or slow, they may pay for a better one. If he can make a profit, this could be a business opportunity."
+      ]
+    },
     "en": "A friend tells you he wants to start a company but has no ideas, so he has sat down to brainstorm a list. Explain why that is usually the wrong way to look for a startup idea, and where good ideas tend to come from instead.",
     "ru": "Друг хочет открыть компанию, но идей у него нет. Он сел составлять список идей методом мозгового штурма. Объясните, почему это обычно неудачный способ искать идею для стартапа и откуда чаще всего берутся хорошие идеи.",
     "h": [
@@ -420,6 +453,15 @@ const data=[
   },
   {
     "title": "Как опыт помогает увидеть возможность",
+    "model": {
+      "logic": "Новое правило меняет работу кафе. Опыт помогает заметить, где сотрудники теряют время и как им помочь.",
+      "paragraphs": [
+        "Both people read that cafés must report food waste every month. The second person worked in restaurant supply for three years. This experience gave him prior knowledge of how cafés work. The first person sees a new report. The second person knows the steps that café workers must take to prepare it.",
+        "For example, workers may write down food waste on paper every day. At the end of the month, someone has to add up all the numbers. This takes time and can lead to mistakes.",
+        "The second person could make an app with checkboxes for different types of food. Workers could enter the amounts, and the app could prepare the report.",
+        "I would look for new rules or technologies in areas I know well. In this case, I would ask café owners how long the report takes and what they pay for help today."
+      ]
+    },
     "en": "A new rule requires every café in the city to report how much food it throws away each month. One person reads this and sees nothing. Another, who spent three years working in restaurant supply, immediately sees a business. Explain what made the difference between them, and what that tells you about where to look for opportunities.",
     "ru": "Новое правило обязывает каждое кафе в городе ежемесячно сообщать, сколько еды оно выбрасывает. Один человек прочитал новость и ничего в ней не увидел. Другой три года занимался поставками для ресторанов и сразу заметил возможность для бизнеса. Объясните, чем вызвана разница и что она подсказывает о поиске возможностей.",
     "h": [
@@ -443,6 +485,15 @@ const data=[
   },
   {
     "title": "Как университет влияет на число стартапов",
+    "model": {
+      "logic": "На форуме люди узнают об открытии и находят партнёров. Даже при равных способностях доступ к знаниям в двух городах разный.",
+      "paragraphs": [
+        "Knowledge spillover means that people outside a university can use new knowledge for free or pay less than its full value.",
+        "For example, researchers may explain a new way to keep food fresh at an open forum. A local business owner can learn about it for free. She can also meet people who can help her use this idea. Together, they could start a company that helps cafés waste less food.",
+        "People in the city with the university have more chances to hear about new research and meet experts. So even if people in both cities have the same skills, more companies may start near the university.",
+        "The other explanation focuses on the founders themselves. It says that people in the university city may be more ambitious, have more experience or take more risks."
+      ]
+    },
     "en": "Two cities are similar in size and wealth, but one has a large research university and far more new companies are started there. Explain how the knowledge spillover theory would explain this, and how that differs from an explanation based on the qualities of individual founders.",
     "ru": "Два города сопоставимы по размеру и богатству, но в одном есть крупный исследовательский университет и там открывается гораздо больше компаний. Как теория распространения знаний объясняет эту разницу? Чем она отличается от объяснения через личные качества основателей?",
     "h": [
@@ -466,6 +517,14 @@ const data=[
   },
   {
     "title": "Питер Тиль и два вида прогресса",
+    "model": {
+      "logic": "Текстовый редактор экономит время и бумагу. Продажи в новых странах позволяют большему числу людей пользоваться этим изобретением.",
+      "paragraphs": [
+        "Going from zero to one means creating a new way to solve a problem. Peter Thiel calls this vertical progress. For example, the first word processor allowed people to change a paragraph on a screen before printing the page.",
+        "Going from one to many means taking a solution that already works and bringing it to more people or new places. This is horizontal progress. For example, a company can sell the same word processor in a new country.",
+        "Both steps are important, but Thiel thinks vertical progress matters more because resources are limited. If we make more typewriters, people still have to type the whole page again to move a paragraph. A word processor saves time and paper. We can then share these benefits with more people through horizontal progress."
+      ]
+    },
     "en": "Thiel separates going from zero to one from going from one to many. Explain what he means by each, and why he thinks the first matters more.",
     "ru": "Тиль различает переход от нуля к единице и переход от единицы ко многим. Объясните, что он понимает под каждым из них и почему считает первый более важным.",
     "h": [
@@ -489,6 +548,16 @@ const data=[
   },
   {
     "title": "Как провести интервью по The Mom Test",
+    "model": {
+      "logic": "Говори о жизни клиента, спрашивай о прошлом и больше слушай. Так ты узнаешь, что человек действительно делал и почему.",
+      "paragraphs": [
+        "The Mom Test has three main rules.",
+        "First, my friend should ask about the customer’s life. What steps does the customer take to solve the problem now? If she starts by showing her idea, the customer may say it is great just to be nice. My friend could mistake a polite answer for real demand.",
+        "Second, she should ask about the past. For example, “What did you do the last time this happened?” A question like “Would you buy my product?” can lead to empty promises. People may say yes but never buy it.",
+        "Third, she should listen more and talk less. She can ask, “What happened next?” If she suggests answers, people may just agree with her. She could miss the real problem.",
+        "The main idea is to learn from real events in the customer’s life."
+      ]
+    },
     "en": "A friend is about to start interviewing people who might use her product. Explain how she should run those conversations, and what goes wrong when each rule is broken.",
     "ru": "Подруга собирается проводить интервью с людьми, которые могут стать пользователями её продукта. Объясните, как вести такие беседы и что пойдёт не так при нарушении каждого правила.",
     "h": [
@@ -512,6 +581,15 @@ const data=[
   },
   {
     "title": "Одна жалоба или разные проблемы?",
+    "model": {
+      "logic": "Сравни цели людей, их действия и потери. Если человек перестал искать решение, узнай почему.",
+      "paragraphs": [
+        "I would look at two main things. Do all twelve people have the same problem? How serious is it for them?",
+        "People can have the same complaint but different main problems. For example, everyone complains about traffic jams. One person loses too much time on the road. Another spends too much money on taxis.",
+        "I would ask how they solve this problem now and why. One person may leave home earlier, and another may take the metro. If both want to get to work on time, they may have the same problem.",
+        "I would also check how often this happens and how much time and money they lose. If they pay for a solution but the problem still exists, it is a strong sign of a serious problem. If someone does nothing, I would ask if they tried before and why they gave up."
+      ]
+    },
     "en": "You have interviewed twelve people who all mention the same frustration. Explain what you would look at in how they currently deal with it to decide whether they really share one problem, and how serious that problem is for them.",
     "ru": "Вы опросили двенадцать человек, и все рассказывают об одной и той же неприятности. Объясните, на что вы посмотрите в их нынешних способах справляться с ней, чтобы понять, действительно ли у них одна проблема и насколько она для них серьёзна.",
     "h": [
@@ -1042,7 +1120,22 @@ function showPanel(k,on){
  $(b.getAttribute('aria-controls')).hidden=!on;
  b.setAttribute('aria-expanded',String(on));
 }
-for(const k of ['translate','hint'])$(k).onclick=()=>showPanel(k,$(k).getAttribute('aria-expanded')!=='true');
+const panels=['translate','hint','modelToggle'];
+for(const k of panels)$(k).onclick=()=>showPanel(k,$(k).getAttribute('aria-expanded')!=='true');
+function renderModel(model){
+ $('modelToggle').hidden=!model;
+ $('modelLogic').textContent=model?.logic||'';
+ const paragraphs=model?.paragraphs||[];
+ $('modelText').replaceChildren(...paragraphs.map(p=>studyNode('p','',p)));
+ const w=wordCount(paragraphs.join(' '));
+ $('modelCount').textContent=model?'A2–B1 · '+w+' '+plural(w,'слово','слова','слов'):'';
+}
+$('modelClose').onclick=()=>{
+ showPanel('modelToggle',false);
+ $('modelToggle').focus({preventScroll:true});
+ $('modelToggle').scrollIntoView({block:'center'});
+};
+$('modelCopy').onclick=()=>copyText(data[state.n-1].model.paragraphs.join('\n\n'),'Эталонный ответ скопирован');
 function buildNav(){
  $('nav').replaceChildren();
  for(const n of state.set){
@@ -2046,7 +2139,8 @@ function openQuestion(n){
   link.textContent='Статья';
   $('source').append(' · ',link);
  }
- showPanel('translate',false);showPanel('hint',false);
+ for(const k of panels)showPanel(k,false);
+ renderModel(q.model);
  answer.value=state.a[n]||'';
  $('prev').disabled=$('next').disabled=s.length===1;
  $('go').hidden=s.length===1;
@@ -2182,6 +2276,9 @@ function reviewPrompt(nums){
 async function copy(nums,forChat=false){
  if(!nums.length)return;
  const str=forChat?reviewPrompt(nums):nums.map(n=>'Вопрос № '+n+'\n'+data[n-1].en+'\n\nМой ответ:\n'+state.a[n].trim()).join('\n\n———\n\n');
+ return copyText(str,forChat?'Скопировано с критериями. Вставь в чат.':nums.length===1?'Ответ скопирован':answers(nums.length)+' в буфере обмена');
+}
+async function copyText(str,message){
  try{await navigator.clipboard.writeText(str)}
  catch{
   $('plain').value=str;
@@ -2190,7 +2287,7 @@ async function copy(nums,forChat=false){
   try{if(!document.execCommand('copy'))return}catch{return}
   $('manual').close();
  }
- toast(forChat?'Скопировано с критериями. Вставь в чат.':nums.length===1?'Ответ скопирован':answers(nums.length)+' в буфере обмена');
+ toast(message);
 }
 function copySet(forChat){
  const filled=state.set.filter(has),missing=state.set.filter(n=>!has(n));
