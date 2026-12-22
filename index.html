@@ -64,7 +64,7 @@ header{background:white;border-bottom:1px solid var(--line)}
 main{display:grid;grid-template-columns:276px minmax(0,1fr);gap:38px;align-items:start;margin-block:36px 64px}
 aside{padding:16px 0;position:sticky;top:12px}
 .sideTitle{margin:0 6px 17px}
-#nav{display:flex;flex-direction:column;gap:5px;max-height:calc(100dvh - 295px);min-height:164px;overflow:auto;scrollbar-width:thin}
+#nav{display:flex;flex-direction:column;gap:5px;max-height:calc(100dvh - 345px);min-height:164px;overflow:auto;scrollbar-width:thin}
 #nav button{
  display:grid;grid-template-columns:34px 1fr 18px;gap:10px;justify-content:start;padding:13px 10px;
  text-align:left;font-size:15px;line-height:1.35;font-weight:500;letter-spacing:-.15px;color:#45546b;
@@ -79,6 +79,8 @@ aside{padding:16px 0;position:sticky;top:12px}
 .sideActions button{min-height:44px}
 #choose{border:1px solid #dbe1ec;background:white}
 #random{color:var(--muted)}
+#examStart{color:var(--blue);background:var(--tint)}
+#examStart:hover{background:#d9e6ff}
 article,dialog{background:white;border:1px solid var(--line);border-radius:24px;box-shadow:0 4px 12px #20365604}
 article{min-width:0;padding:28px clamp(26px,3.2vw,44px) 25px}
 .meta{gap:10px;font-size:14px;color:var(--muted)}
@@ -194,6 +196,23 @@ body:has(dialog[open]){overflow:hidden}
 #selection .sf{margin-left:auto;color:var(--muted);width:14px}
 #plain{resize:none;width:100%;height:34dvh;font-size:16px;border:0;outline:none}
 #missing{display:grid}
+#examSettings{display:grid;gap:8px}
+#examSettings label{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:normal;font-weight:500;cursor:pointer}
+#singleQuestion{accent-color:var(--blue);width:18px;height:18px;margin:0}
+#examScreen{
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ margin:0;padding:5dvh 6vw;border:0;border-radius:0;box-shadow:none;
+ background:transparent;color:white;overscroll-behavior:contain
+}
+#examScreen[open]{display:flex}
+#examScreen::backdrop{background:rgb(8 14 26 / 93%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#examQuestions{
+ display:grid;gap:clamp(20px,4dvh,42px);margin:auto;width:min(100%,960px);
+ text-align:center;text-wrap:balance;font:400 clamp(18px,min(2vw,3dvh),28px)/1.4 Georgia,"Times New Roman",serif
+}
+#examQuestions:has(:only-child){font-size:clamp(21px,min(3vw,4.6dvh),42px);max-width:48ch}
+#examQuestions p{margin:auto;max-width:100%}
+#examQuestions.paged p{cursor:pointer;touch-action:manipulation}
 @media(hover:hover){
  button:not(:disabled):hover{background:#e8eef8}
  #nav button:not([aria-current]):hover,#choose:hover,#grid button[aria-pressed=false]:hover{background:#e9effb}
@@ -221,7 +240,8 @@ body:has(dialog[open]){overflow:hidden}
  #nav b{background:none;font-size:16px}
  #nav .sf{position:absolute;right:2px;top:2px;width:13px;height:13px}
  #nav [aria-current] .sf{color:white}
- .sideActions{padding:0;margin:0;border:0}
+ .sideActions{display:flex;padding:0;margin:0;border:0}
+ #nav{min-width:0;max-height:none}
  #answer{min-height:22svh}
 }
 @media(max-width:600px){
@@ -243,6 +263,8 @@ body:has(dialog[open]){overflow:hidden}
  #nav{padding:0}
  #nav button{min-width:41px}
  #choose{color:var(--blue);border:0;padding:0 6px}
+ #examStart{padding:0 9px}
+ #examStart .sf{display:none}
  article{padding:20px 0 0;border:0;box-shadow:none;border-radius:0}
  .meta{font-size:13px;gap:8px}
  #theme{padding-left:8px}
@@ -335,6 +357,7 @@ body:has(dialog[open]){overflow:hidden}
   <div class="row sideTitle"><h2 id="setTitle">Мой билет</h2><small id="total"></small></div>
   <nav id="nav" aria-label="Вопросы билета"></nav>
   <div class="sideActions">
+   <button id="examStart" aria-haspopup="dialog"><i class="sf sf-pencil-and-list-clipboard" aria-hidden="true"></i>Экзамен</button>
    <button id="choose" aria-haspopup="dialog"><i class="sf sf-square-grid-2x2" aria-hidden="true"></i>Выбрать<span>вопросы</span></button>
    <button id="random"><i class="sf sf-shuffle" aria-hidden="true"></i>Случайный билет</button>
   </div>
@@ -392,8 +415,15 @@ body:has(dialog[open]){overflow:hidden}
   <div id="grid" role="group" aria-label="Номера вопросов"></div>
   <div class="row"><span id="picked" role="status" class="small"></span><button class="link" id="clear">Снять все</button></div>
   <div id="selection"></div>
+  <div id="examSettings" hidden>
+   <label><input id="singleQuestion" type="checkbox">Показывать по одному вопросу</label>
+   <p class="small"><span id="examPagingHint" hidden>Листай стрелками или нажимай на вопрос. </span>Чтобы выйти, нажми на фон или Esc.</p>
+  </div>
   <button class="primary" id="apply">Открыть билет</button>
  </div>
+</dialog>
+<dialog id="examScreen" aria-label="Экзамен">
+ <div id="examQuestions" lang="en" aria-live="polite" aria-atomic="true"></div>
 </dialog>
 <dialog id="rubric" aria-labelledby="gradeTitle">
  <div class="modal">
@@ -613,6 +643,16 @@ const data=[
   },
   {
     "title": "Кто пользуется, платит и одобряет покупку",
+    "model": {
+      "logic": "Учитель пользуется приложением и может предложить его купить. Директор решает, стоит ли оно своих денег. ИТ-отдел может запретить покупку. Узнай у каждого, что для него важно.",
+      "paragraphs": [
+        "To understand our customer, we need to know the end user and the decision-making unit (DMU). The DMU is the group that decides whether to buy the product.",
+        "For example, we build an app that helps teachers check homework faster. A teacher is the end user. She can also be an advocate if she asks the school to buy the app.",
+        "The school pays for the app. The school director is the economic buyer because he controls the budget. He decides if the app is worth the money.",
+        "The IT department checks if the app keeps student data safe. It can stop the purchase even if the director agrees to pay.",
+        "A teacher may love the app, but the school may still say no. So I would ask teachers about time, the director about cost and the IT team about safety."
+      ]
+    },
     "en": "A team says they know their customer because they know who uses the product. Explain why the person who uses it, the person who pays for it and the people who approve the purchase may all be different, and why that matters.",
     "ru": "Команда утверждает, что знает своего клиента, потому что знает, кто пользуется продуктом. Объясните, почему пользоваться им, платить за него и согласовывать покупку могут разные люди и почему это важно.",
     "h": [
@@ -636,6 +676,16 @@ const data=[
   },
   {
     "title": "Как сузить группу пользователей",
+    "model": {
+      "logic": "Студентов может быть проще опросить, но если автобус их устраивает, зачем им новое решение? Сравни, сколько времени или денег теряют обе группы и как они уже решают проблему. Выбери тех, с кем легко связаться и кто похожим образом справляется с одной серьёзной проблемой. Тогда проще понять, что создать и как проверить, помогает ли это людям.",
+      "paragraphs": [
+        "People who commute to work may have the same complaint but different main problems. Students who go to work by bus may be late because they wait too long. Businessmen who take taxis may spend too much money.",
+        "It may be easier and cheaper to interview students. But if they are happy with the bus, I would not choose them just because they are easy to reach.",
+        "I would ask both groups how often the problem happens, how much time or money they lose, what they do about it and what still goes wrong.",
+        "I would choose a small group we can reach easily. People in this group should have the same serious problem and deal with it in similar ways. This is our beachhead market.",
+        "When people have similar needs, it is easier to decide what to build and test whether it solves their problem."
+      ]
+    },
     "en": "A team says their product is for everyone who commutes to work. Explain why you would push them to describe a much smaller group, and how they should decide which one.",
     "ru": "Команда говорит, что её продукт предназначен для всех, кто ездит на работу. Объясните, почему вы предложили бы ей описать гораздо более узкую группу и как выбрать эту группу.",
     "h": [
@@ -975,15 +1025,94 @@ const data=[
 ];
 const $=id=>document.getElementById(id);
 const dict={"a":"неопределённый артикль","about":"о, насчёт","actually":"действительно","advantage":"преимущество","advertising":"реклама","affects":"влияет на","after":"за, после","all":"все","an":"неопределённый артикль","and":"и","another":"другой","answer":"отвечать","approve":"одобряют","are":"быть, являются","arguing":"спорят","as":"как","assess":"оценивать","assessing":"оценивая","at":"на, в","away":"прочь","based":"основанный","be":"быть","beachhead":"плацдарм, отправная точка","because":"потому что","believe":"считают, верят","best":"лучший","between":"между","biggest":"самый большой","brainstorm":"придумать идеи методом мозгового штурма","broken":"нарушено","business":"бизнес, дело","but":"но","by":"при помощи, кем-то","café":"кафе","can":"может","capital":"капитал","changing":"изменение","charge":"взимать, брать плату","choose":"выбрать","choosing":"выбор","cities":"города","city":"город","come":"приходить, появляться","commutes":"регулярно ездит","companies":"компании","company":"компания","compare":"сравните","concept":"идея, концепция","conversations":"беседы","could":"мог бы","create":"создавать","current":"текущий","currently":"сейчас","customer":"клиент","customers":"клиенты","deal":"справляться","decide":"решить, определить","describe":"описать","difference":"разница","different":"разные","differs":"отличается","disadvantage":"недостаток","do":"делать","down":"вниз","each":"каждый","established":"уже сложившийся","even":"даже","every":"каждый","everyone":"все, каждый","explain":"объясните","explanation":"объяснение","far":"намного","fee":"плата","find":"найти, выяснить","first":"первый, сначала","food":"еда, продукты","for":"для, за","founder":"основатель","founders":"основатели","four":"четыре","friend":"друг, подруга","from":"от, из","frustration":"раздражение, неприятность","fund":"фонд","get":"добраться","give":"дать, отдать","go":"идти","goes":"идёт","going":"переход","good":"хороший","group":"группа","happens":"происходит","has":"имеет","have":"иметь","he":"он","her":"её, ей","his":"его","how":"как","idea":"идея","ideas":"идеи","if":"если","immediately":"сразу","in":"в","individual":"отдельные","instead":"вместо этого","interviewed":"опросили","interviewing":"проведение интервью","investors":"инвесторы","is":"быть, является","it":"это, он, она, оно","its":"его, её","itself":"сам, само","kind":"вид, тип","know":"знать","knowledge":"знания","large":"крупный","like":"как","line":"фраза, строка","list":"список","little":"мало","long":"длинный","look":"смотреть","looking":"поиск","loved":"любимый","made":"создал, вызвал","main":"главный","make":"делать, создавать","makes":"делает","manager":"менеджер, руководитель","many":"много, многие","market":"рынок","matters":"имеет значение","may":"могут","mean":"означают","means":"означает","mention":"упоминают","might":"могли бы","minimum":"минимальный","misunderstands":"неверно понимает","mixed":"неоднозначные","model":"модель","money":"деньги","month":"месяц","monthly":"ежемесячный","more":"больше","much":"много, намного","mvp":"минимально жизнеспособный продукт","narrow":"узкий","needs":"нуждается в","new":"новый","no":"нет","not":"не","nothing":"ничего","of":"указывает на связь «кого? чего?»","often":"часто","on":"на","one":"один","only":"только","open":"доступный","opportunities":"возможности","options":"варианты","or":"или","other":"другой, остальные","out":"наружу","outcome":"результат","outside":"внешний","past":"мимо, за пределы","pay":"платить","pays":"платит","people":"люди","person":"человек","problem":"проблема","product":"продукт","profit":"прибыль","proof":"доказательство, проверка","proposition":"предложение","prototype":"прототип","prove":"доказать","purchase":"покупка","pursuing":"продолжать, заниматься","push":"побуждать, настаивать","put":"назначить, установить","qualities":"качества","rather":"скорее","reach":"охватить, выйти на","reads":"читает","realistically":"реально, на практике","really":"действительно","report":"сообщать, отчитываться","require":"требовать","requires":"требует","research":"исследовательский","restaurant":"ресторанный","result":"результат","results":"результаты","revenue":"выручка","routes":"пути, варианты","rule":"правило","run":"проводить","sale":"продажа","sales":"продажи","same":"тот же, одинаковый","sat":"сел","says":"говорит","sees":"видит","sell":"продавать","sells":"продаёт","senior":"старший","separates":"различает","serious":"серьёзный","share":"разделять","she":"она","should":"следует, стоит","shows":"показывает","similar":"похожие","size":"размер","slogan":"слоган","small":"малый","smaller":"меньше, более узкий","so":"поэтому, так","sounds":"звучит","spent":"провёл, потратил","spillover":"переток, распространение","stage":"этап","stall":"перестают расти","start":"начать, открыть","started":"созданы","startup":"стартап","stays":"остаётся","steady":"стабильный","supply":"снабжение, поставки","supposed":"предполагается","take":"брать","takes":"требует","team":"команда","technical":"технический","tells":"говорит, рассказывает","tend":"обычно, склонны","test":"проверка, проверять","than":"чем","that":"что, который, это","the":"определённый артикль","their":"их","them":"им, их","theory":"теория","there":"там","they":"они","thiel":"Тиль (Питер Тиль)","thing":"вещь, понятие","things":"вещи, факторы","thinks":"считает","this":"это, этот","those":"те, эти","three":"три","throws":"бросает","time":"время","to":"к, до или частица перед глаголом","too":"слишком","tries":"пытается","twelve":"двенадцать","two":"два","university":"университет","until":"пока не","use":"использовать","users":"пользователи","uses":"использует","usually":"обычно","value":"ценность","venture":"предприятие, проект","viable":"жизнеспособный","wait":"подождать","want":"хотят","wants":"хочет","way":"способ","ways":"способы","wealth":"благосостояние","what":"что, какой","when":"когда","where":"где, куда","whether":"ли","which":"какой, который","who":"кто, который","why":"почему","wider":"более широкий","will":"указывает на будущее время","with":"с","work":"работа","working":"работая","works":"работает","worth":"стоит, заслуживает","would":"бы","wrong":"неправильный","years":"годы","you":"вы, вам","zero":"ноль"},phrases=[["start a company","открыть компанию"],["has no ideas","нет идей"],["has sat down","сел"],["look for","искать"],["tend to come from","обычно берутся из"],["how much","сколько"],["throws away","выбрасывает"],["each month","каждый месяц"],["restaurant supply","поставки для ресторанов"],["sees a business","видит возможность для бизнеса"],["what made the difference","в чём причина разницы"],["research university","исследовательский университет"],["far more","гораздо больше"],["are started","открываются"],["knowledge spillover theory","теория перетока знаний"],["differs from","отличается от"],["based on","основанное на"],["from zero to one","от нуля к единице"],["from one to many","от единицы ко многим"],["means by each","подразумевает под каждым из них"],["matters more","важнее"],["is about to","собирается"],["run those conversations","вести эти беседы"],["goes wrong","идёт не так"],["is broken","нарушается"],["have interviewed","провели интервью"],["look at","обратить внимание на"],["deal with","справляться с"],["share one problem","сталкиваются с одной и той же проблемой"],["pays for","платит за"],["approve the purchase","одобряют покупку"],["commutes to work","ездит на работу"],["push them to","побудить их"],["much smaller","гораздо меньше"],["which one","какую именно"],["small business","малый бизнес"],["established company","зрелая компания"],["business model","бизнес-модель"],["has to answer","должна отвечать"],["makes money","зарабатывает"],["rather than","а не"],["create value","создавать ценность"],["stays the same","остаётся прежним"],["sounds like","звучит как"],["value proposition","ценностное предложение"],["is supposed to do","должно делать"],["charge a monthly fee","брать ежемесячную плату"],["take a share","получать долю"],["give the product away","отдавать продукт бесплатно"],["require of","потребовать от"],["decide between","выбрать между"],["so that","так, чтобы"],["prove them wrong","показать, что они ошибались"],["proof of concept","проверка осуществимости идеи"],["minimum viable product","минимально жизнеспособный продукт"],["as if","как будто"],["the same thing","одно и то же"],["is for","для чего предназначено"],["has run","провела"],["are mixed","неоднозначны"],["open to them","доступные им"],["is loved by","нравится"],["sales stall","продажи перестают расти"],["what it takes","что потребуется"],["get past it","преодолеть это"],["go after","ориентироваться на"],["beachhead market","первый целевой рынок"],["worth choosing","стоит выбрать"],["outside money","внешнее финансирование"],["find out","выяснить"],["worth pursuing","стоит продолжать"],["open to her","доступные ей"],["at that stage","на данном этапе"],["make a steady profit","приносить стабильную прибыль"],["venture fund","венчурный фонд"],["kind of outcome","тип результата"],["is looking for","ищет"],["venture capital fund","фонд венчурного капитала"],["little current revenue","небольшая текущая выручка"],["value you would put on the company","во сколько вы бы оценили компанию"]],box=$('lex'),question=$('question');
-let focusWord=null;
+// Additional vocabulary and context-specific meanings in the sample answers.
+const modelDict={
+ bus:'автобус',businessmen:'бизнесмены',cheaper:'дешевле',commute:'регулярно ездить на работу',
+ easier:'легче, проще',easy:'лёгкий, простой',groups:'группы',happy:'довольны',interview:'опросить',
+ late:'поздно, с опозданием',needs:'потребности, нуждается в',solves:'решает',spend:'тратят',students:'студенты',
+ add:'добавлять',advocate:'сторонник покупки',again:'снова',agree:'соглашаться',agrees:'соглашается',
+ allowed:'позволил',already:'уже',also:'тоже, также',ambitious:'амбициозные',amounts:'количества, объёмы',
+ answer:'ответ',answers:'ответы',app:'приложение',areas:'области, сферы',ask:'спросить',asks:'просит',
+ before:'до, раньше',benefits:'преимущества, выгоды',better:'лучший, более подходящий',both:'оба, обе',
+ bringing:'внедрение, распространение',budget:'бюджет',build:'создать',building:'создание',buy:'купить',buyer:'покупатель',
+ cafés:'кафе',calls:'называет',case:'случай',chances:'возможности, шансы',change:'изменить',
+ check:'проверить',checkboxes:'поля для галочек',checks:'проверяет',common:'общий',
+ complains:'жалуется',complaint:'жалоба',controls:'распоряжается, контролирует',cost:'стоимость',
+ country:'страна',creating:'создание',"customer's":'клиента',data:'данные',day:'день',decides:'решает',
+ 'decision-making':'принятие решений',demand:'спрос',department:'отдел',did:'вспомогательный глагол в прошедшем времени',
+ director:'директор',dmu:'группа, принимающая решение о покупке',do:'делать или вспомогательный глагол',
+ does:'делает или вспомогательный глагол',earlier:'раньше',easily:'легко',economic:'экономический',
+ empty:'пустые',end:'конец, конечный',enter:'ввести',events:'события',example:'пример',exists:'существует',
+ expensive:'дорогой',experience:'опыт',experts:'эксперты',explain:'объяснить',faster:'быстрее',
+ few:'мало, немногие',focuses:'сосредоточено',forum:'форум',free:'бесплатно',fresh:'свежий',
+ full:'полный',gave:'дал',graham:'Грэм (Пол Грэм)',great:'отличный',happened:'произошло',hear:'услышать',
+ help:'помощь, помогать',helps:'помогает',him:'ему, его',home:'дом, дома',homework:'домашнее задание',
+ horizontal:'горизонтальный',i:'я',imagine:'представить',important:'важный',IT:'информационные технологии (ИТ)',
+ jams:'заторы, пробки',just:'просто, лишь',keep:'сохранять',keeps:'сохраняет, защищает',knows:'знает',
+ last:'последний, прошлый',lead:'привести',learn:'узнать, научиться',leave:'выйти, покинуть',less:'меньше',
+ life:'жизнь',limited:'ограничены',listen:'слушать',local:'местный',long:'долго',lose:'теряют',loses:'теряет',
+ love:'очень любить',may:'может, могут',meet:'познакомиться, встретить',metro:'метро',miss:'упустить',
+ mistake:'ошибочно принять',mistakes:'ошибки',mom:'мама',move:'переместить',must:'должны',my:'мой, моя',
+ near:'рядом с',need:'нужно',never:'никогда',next:'дальше',nice:'вежливый, любезный',nobody:'никто',
+ now:'сейчас',numbers:'числа',open:'открытый',opportunity:'возможность',our:'наш, наша',outside:'за пределами',
+ own:'собственный',owner:'владелец',owners:'владельцы',page:'страница',paper:'бумага',paragraph:'абзац',
+ past:'прошлое',paul:'Пол',peter:'Питер',places:'места',polite:'вежливый',prepare:'подготовить',
+ printing:'печать',prior:'предшествующий, уже имеющийся',problems:'проблемы',processor:'процессор, редактор',
+ progress:'прогресс',promises:'обещания',question:'вопрос',read:'читают, прочитали',real:'реальный',
+ report:'отчёт, отчитываться',research:'исследования',researchers:'исследователи',resources:'ресурсы',
+ risks:'риски',road:'дорога',rules:'правила',safe:'в безопасности, защищённый',safety:'безопасность',
+ saves:'экономит',say:'сказать',school:'школа',screen:'экран',second:'второй, во-вторых',see:'видеть',
+ share:'поделиться',showing:'показ, демонстрация',sign:'признак',sits:'садится',skills:'навыки',
+ slow:'медленный',solution:'решение',solve:'решить',someone:'кто-то',something:'что-то',spends:'тратит',
+ starts:'начинает',steps:'шаги',still:'всё ещё, всё равно',stop:'остановить',strong:'сильный, веский',
+ student:'ученик, ученический',suggests:'предлагает, подсказывает',taking:'использование, выбор',talk:'говорить',
+ taxis:'такси',teacher:'учитель',teachers:'учителя',technologies:'технологии',tell:'сказать, рассказать',
+ themselves:'сами',then:'затем',these:'эти',third:'в-третьих',through:'через, с помощью',today:'сегодня',
+ together:'вместе',traffic:'дорожное движение',tried:'пытались',type:'печатать, набирать текст',types:'виды',
+ typewriters:'печатные машинки',understand:'понимать',unit:'группа, подразделение',up:'вверх, частица фразового глагола',
+ user:'пользователь',vertical:'вертикальный',waste:'отходы, тратить впустую',we:'мы',well:'хорошо',whole:'весь, целый',
+ word:'слово, текстовый',work:'работа, работать',worked:'работал',workers:'работники',write:'писать',
+ yes:'да',yet:'пока, ещё'
+};
+const modelPhrases=[
+ ['commute to work','ездить на работу'],['go to work','ездить на работу'],['by bus','на автобусе'],
+ ['be late','опоздать'],['wait too long','слишком долго ждать'],['take taxis','ездить на такси'],
+ ['happy with','довольны чем-либо'],['easy to reach','с кем легко связаться'],['in similar ways','похожими способами'],
+ ['similar needs','похожие потребности'],['test whether','проверить, действительно ли'],
+ ['sits down','садится'],['make a list','составить список'],['waste time and money','зря потратить время и деньги'],
+ ['in common','общего'],['at work','на работе'],['at home','дома'],['make a profit','получать прибыль'],
+ ['business opportunity','возможность для бизнеса'],['food waste','пищевые отходы'],['prior knowledge','ранее полученные знания'],
+ ['for example','например'],['write down','записывать'],['at the end of','в конце'],['has to','приходится'],
+ ['add up','сложить, подсчитать'],['takes time','занимает время'],['lead to','привести к'],['in this case','в этом случае'],
+ ['how long','сколько времени'],['knowledge spillover','распространение знаний за пределы места их создания'],
+ ['for free','бесплатно'],['keep food fresh','сохранять продукты свежими'],['learn about','узнать о'],
+ ['even if','даже если'],['focuses on','сосредоточено на'],['take more risks','чаще рисковать'],
+ ['vertical progress','вертикальный прогресс'],['horizontal progress','горизонтальный прогресс'],
+ ['word processor','текстовый редактор'],['have to','вынуждены'],['the mom test','«Спроси маму»'],
+ ['just to be nice','просто из вежливости'],['polite answer','вежливый ответ'],['real demand','реальный спрос'],
+ ['the last time','в прошлый раз'],['empty promises','пустые обещания'],['agree with','согласиться с'],
+ ['traffic jams','пробки на дорогах'],['too much','слишком много'],['leave home','выйти из дома'],
+ ['take the metro','поехать на метро'],['get to work','добраться до работы'],['on time','вовремя'],
+ ['how often','как часто'],['gave up','перестали пытаться, сдались'],['end user','конечный пользователь'],
+ ['decision-making unit','группа, принимающая решение о покупке'],['check homework','проверять домашние задания'],
+ ['school director','директор школы'],['economic buyer','тот, кто вправе выделить деньги на покупку'],
+ ['controls the budget','распоряжается бюджетом'],['worth the money','стоит своих денег'],
+ ['it department','ИТ-отдел'],['student data','данные учеников'],['stop the purchase','заблокировать покупку'],
+ ['say no','отказаться'],['it team','ИТ-команда']
+];
+
+let focusWord=null,wordScrollY=0;
 function hideWord(){
- box.hidden=true;focusWord=null;
- question.querySelectorAll('.related,.active').forEach(el=>{el.classList.remove('related','active');el.removeAttribute('aria-describedby')})
+ if(!focusWord)return;
+ box.hidden=true;
+ focusWord.parentElement.querySelectorAll('.related,.active').forEach(el=>{el.classList.remove('related','active');el.removeAttribute('aria-describedby')});
+ focusWord=null;
 }
-function drawWords(str,n){
- hideWord();question.replaceChildren();
+function drawWords(target,str,n){
+ hideWord();target.replaceChildren();
+ const isModel=n===undefined;
  const low=str.toLowerCase(),chunks=[];
- for(let [key,ru] of phrases){
+ for(const [key,ru] of isModel?[...modelPhrases,...phrases]:phrases){
   if(key==='is for'&&n!==15)continue;
   let i=low.indexOf(key);
   while(i!==-1){
@@ -992,21 +1121,23 @@ function drawWords(str,n){
   }
  }
  let end=0;
- for(let m of str.matchAll(/[a-zé]+/gi)){
-  question.append(str.slice(end,m.index));end=m.index+m[0].length;
-  const w=document.createElement('span'),k=m[0].toLowerCase();
-  w.textContent=m[0];w.className='word';w.tabIndex=m.index===0?0:-1;
-  w.ru=({ '13:share':'доля','14:test':'проверить','16:run':'провести','4:by':'под','10:answer':'отвечать на','21:value':'стоимость','21:put':'оценить','15:for':'для','17:by':'кому','17:past':'через, мимо','18:choosing':'выбирать','1:that':'это','3:explain':m[0]==='explain'?'объяснить':'объясните' })[n+':'+k]||dict[k];
+ for(const m of str.matchAll(/[a-zé]+(?:['’-][a-zé]+)*/gi)){
+  target.append(str.slice(end,m.index));end=m.index+m[0].length;
+  const w=document.createElement('span'),k=m[0].toLowerCase().replaceAll('’',"'");
+  w.textContent=m[0];w.className='word';w.tabIndex=target.childElementCount===0?0:-1;
+  if(isModel)w.ru=modelDict[m[0]]||modelDict[k]||dict[k];
+  else w.ru=({ '13:share':'доля','14:test':'проверить','16:run':'провести','4:by':'под','10:answer':'отвечать на','21:value':'стоимость','21:put':'оценить','15:for':'для','17:by':'кому','17:past':'через, мимо','18:choosing':'выбирать','1:that':'это','3:explain':m[0]==='explain'?'объяснить':'объясните' })[n+':'+k]||dict[k];
   w.phraseInfo=chunks.find(p=>p.start<=m.index&&p.end>=end);
-  question.append(w)
+  if(w.ru)target.append(w);
+  else target.append(m[0]);
  }
- question.append(str.slice(end))
+ target.append(str.slice(end))
 }
 function showWord(w){
- hideWord();focusWord=w;box.replaceChildren();
+ hideWord();focusWord=w;wordScrollY=window.scrollY;box.replaceChildren();
  function line(en,ru){let el=document.createElement('div'),b=document.createElement('strong');b.textContent=en;el.append(b,' — '+ru);box.append(el)}
  if(w.phraseInfo){
-  for(const a of question.children)if(a.phraseInfo===w.phraseInfo)a.classList.add('related');
+  for(const a of w.parentElement.children)if(a.phraseInfo===w.phraseInfo)a.classList.add('related');
   line(w.phraseInfo.key,w.phraseInfo.ru)
  }
  line(w.textContent,w.ru);w.classList.add('active');w.setAttribute('aria-describedby','lex');
@@ -1015,15 +1146,19 @@ function showWord(w){
  box.style.left=Math.max(10,Math.min(innerWidth-bw-10,r.left+(r.width-bw)/2))+'px';
  box.style.top=(r.top>=bh+10?r.top-bh-8:r.bottom+8)+'px'
 }
-question.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.matches('.word'))showWord(e.target)});
-question.addEventListener('pointerout',e=>{if(e.pointerType==='mouse')hideWord()});
-question.addEventListener('click',e=>{if(e.target.matches('.word'))showWord(e.target)});
-question.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible.word'))showWord(e.target)});
-question.addEventListener('focusout',hideWord);
-question.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const w=e.key==='ArrowRight'?e.target.nextElementSibling:e.target.previousElementSibling;if(w){w.focus();showWord(w)}}});
-document.addEventListener('pointerdown',e=>{if(!e.target.matches('#question .word'))hideWord()});
+for(const area of [question,$('modelText')]){
+ area.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.matches('.word'))showWord(e.target)});
+ area.addEventListener('pointerout',e=>{if(e.pointerType==='mouse')hideWord()});
+ area.addEventListener('click',e=>{if(e.target.matches('.word'))showWord(e.target)});
+ area.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible.word'))showWord(e.target)});
+ area.addEventListener('focusout',hideWord);
+ area.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const w=e.key==='ArrowRight'?e.target.nextElementSibling:e.target.previousElementSibling;if(w){w.focus();showWord(w)}}});
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.matches('.word'))hideWord()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideWord()});
-window.addEventListener('resize',hideWord);window.addEventListener('scroll',hideWord);
+window.addEventListener('resize',hideWord);
+// A queued scroll event can arrive after the pointer has entered a new word.
+window.addEventListener('scroll',()=>{if(window.scrollY!==wordScrollY)hideWord()});
 
 const logo=$('logo'),school=$('school');
 logo.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')school.hidden=false});
@@ -1115,6 +1250,7 @@ function update(){
 }
 answer.oninput=()=>{state.a[state.n]=answer.value;update()};
 function showPanel(k,on){
+ hideWord();
  const b=$(k);
  if(k==='hint'&&!on){$('course').open=false;allStudyNotes(false)}
  $(b.getAttribute('aria-controls')).hidden=!on;
@@ -1126,7 +1262,11 @@ function renderModel(model){
  $('modelToggle').hidden=!model;
  $('modelLogic').textContent=model?.logic||'';
  const paragraphs=model?.paragraphs||[];
- $('modelText').replaceChildren(...paragraphs.map(p=>studyNode('p','',p)));
+ $('modelText').replaceChildren(...paragraphs.map(text=>{
+  const p=document.createElement('p');
+  drawWords(p,text);
+  return p;
+ }));
  const w=wordCount(paragraphs.join(' '));
  $('modelCount').textContent=model?'A2–B1 · '+w+' '+plural(w,'слово','слова','слов'):'';
 }
@@ -2125,7 +2265,7 @@ function openQuestion(n){
  $('number').textContent='Вопрос '+n;
  $('theme').textContent=themes[[4,8,13,16,18,21].findIndex(x=>n<=x)];
  $('title').textContent=q.title;
- drawWords(q.en,n);
+ drawWords(question,q.en,n);
  $('translation').textContent=q.ru;
  $('list').replaceChildren(...q.h.map((pair,j)=>lessonRow(pair,n,j)));
  $('claim').textContent=q.claim;
@@ -2170,7 +2310,7 @@ function randomSet(){
 $('random').onclick=()=>start(randomSet());
 
 const picker=$('picker');
-let chosen=[];
+let chosen=[],choosingExam=false;
 function toggleNumber(n){
  if(chosen.includes(n))chosen=chosen.filter(x=>x!==n);
  else if(chosen.length<4)chosen.push(n);
@@ -2196,7 +2336,9 @@ function refreshPicker(){
  $('selection').replaceChildren(...chosen.map(n=>topicButton(n,()=>toggleNumber(n),true)));
  $('picked').textContent='Выбрано '+chosen.length+' из 4';
  $('clear').disabled=$('apply').disabled=!chosen.length;
- $('apply').textContent=chosen.length===4?'Открыть билет':chosen.length?'Открыть '+chosen.length+' '+plural(chosen.length,'вопрос','вопроса','вопросов'):'Открыть билет';
+ const count=chosen.length;
+ const label=count>0&&count<4?'Открыть '+count+' '+plural(count,'вопрос','вопроса','вопросов'):'Открыть билет';
+ $('apply').textContent=choosingExam?'Начать экзамен':label;
 }
 for(const n of all){
  const b=document.createElement('button');
@@ -2206,16 +2348,60 @@ for(const n of all){
  b.onclick=()=>toggleNumber(n);
  $('grid').append(b);
 }
-$('choose').onclick=()=>{
+function openPicker(forExam){
+ choosingExam=forExam;
+ $('pickerTitle').textContent=forExam?'Экзамен':'Выбери 4 вопроса';
+ $('browse').hidden=forExam;
+ $('examSettings').hidden=!forExam;
  chosen=state.set.length<=4?state.set.slice():[];
  refreshPicker();
  picker.showModal();
  picker.scrollTop=0;
-};
+}
+$('choose').onclick=()=>openPicker(false);
+$('examStart').onclick=()=>openPicker(true);
 $('clear').onclick=()=>{chosen=[];refreshPicker()};
 $('shuffle').onclick=()=>{chosen=randomSet();refreshPicker()};
 $('browse').onclick=()=>{picker.close();start(all,state.n)};
-$('apply').onclick=()=>{picker.close();start(chosen.slice())};
+$('apply').onclick=()=>{
+ picker.close();
+ if(choosingExam)showExam(chosen);
+ else start(chosen.slice());
+};
+
+const examScreen=$('examScreen'),examQuestions=$('examQuestions');
+$('singleQuestion').onchange=()=>{$('examPagingHint').hidden=!$('singleQuestion').checked};
+function showExam(numbers){
+ const paged=$('singleQuestion').checked;
+ let page=0;
+ function display(index){
+  if(index<0)return;
+  if(index>=numbers.length){examScreen.close();return}
+  page=index;
+  const visible=paged?[numbers[page]]:numbers;
+  examQuestions.replaceChildren(...visible.map(n=>{
+   const p=document.createElement('p');
+   p.textContent=data[n-1].en;
+   return p;
+  }));
+  examScreen.scrollTop=0;
+ }
+ hideWord();
+ examQuestions.classList.toggle('paged',paged);
+ examScreen.onclick=e=>{
+  if(e.target.tagName!=='P')examScreen.close();
+  else if(paged)display(page+1);
+ };
+ examScreen.onkeydown=e=>{
+  if(!paged||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key)){
+   e.preventDefault();
+   if(!e.repeat)display(page+(e.key==='ArrowLeft'?-1:1));
+  }
+ };
+ display(0);
+ examScreen.showModal();
+}
 
 function menu(show){
  $('menu').hidden=!show;
